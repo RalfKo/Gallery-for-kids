@@ -64,9 +64,11 @@ import org.fossify.gallery.extensions.config
 import org.fossify.gallery.extensions.ensureWritablePath
 import org.fossify.gallery.extensions.fixDateTaken
 import org.fossify.gallery.extensions.getCompressionFormatFromUri
+import org.fossify.gallery.extensions.isExternalUriAllowed
 import org.fossify.gallery.extensions.openEditor
 import org.fossify.gallery.extensions.proposeNewFilePath
 import org.fossify.gallery.extensions.readExif
+import org.fossify.gallery.extensions.rejectExternalMedia
 import org.fossify.gallery.extensions.resolveUriScheme
 import org.fossify.gallery.extensions.showContentDescriptionOnLongClick
 import org.fossify.gallery.extensions.writeBitmapToCache
@@ -195,6 +197,11 @@ class EditActivity : BaseCropActivity() {
         if (uri!!.scheme != "file" && uri!!.scheme != "content") {
             toast(R.string.unknown_file_location)
             finish()
+            return
+        }
+
+        if (!isExternalUriAllowed(originalUri!!, intent.extras?.getString(REAL_FILE_PATH))) {
+            rejectExternalMedia()
             return
         }
 

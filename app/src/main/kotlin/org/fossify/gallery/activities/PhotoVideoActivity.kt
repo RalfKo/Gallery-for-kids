@@ -48,8 +48,10 @@ import org.fossify.gallery.R
 import org.fossify.gallery.databinding.FragmentHolderBinding
 import org.fossify.gallery.extensions.config
 import org.fossify.gallery.extensions.hideSystemUI
+import org.fossify.gallery.extensions.isExternalUriAllowed
 import org.fossify.gallery.extensions.openEditor
 import org.fossify.gallery.extensions.openPath
+import org.fossify.gallery.extensions.rejectExternalMedia
 import org.fossify.gallery.extensions.setAs
 import org.fossify.gallery.extensions.sharePath
 import org.fossify.gallery.extensions.showFileOnMap
@@ -175,6 +177,11 @@ open class PhotoVideoActivity : BaseViewerActivity(), ViewPagerFragment.Fragment
         }
 
         mUri = intent.data ?: return
+        if (!isExternalUriAllowed(mUri!!, intent.extras?.getString(REAL_FILE_PATH))) {
+            rejectExternalMedia()
+            return
+        }
+
         val uri = mUri.toString()
         if (uri.startsWith("content:/") && uri.contains("/storage/") && !intent.getBooleanExtra(IS_IN_RECYCLE_BIN, false)) {
             val guessedPath = uri.substring(uri.indexOf("/storage/"))

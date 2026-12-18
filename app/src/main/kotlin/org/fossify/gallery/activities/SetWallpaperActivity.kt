@@ -16,6 +16,8 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.RadioItem
 import org.fossify.gallery.R
 import org.fossify.gallery.databinding.ActivitySetWallpaperBinding
+import org.fossify.gallery.extensions.isExternalUriAllowed
+import org.fossify.gallery.extensions.rejectExternalMedia
 
 class SetWallpaperActivity : BaseCropActivity() {
     companion object {
@@ -54,6 +56,12 @@ class SetWallpaperActivity : BaseCropActivity() {
             pickIntent.action = Intent.ACTION_PICK
             pickIntent.type = "image/*"
             startActivityForResult(pickIntent, PICK_IMAGE)
+            return
+        }
+
+        // another app handed us an image (ATTACH_DATA); images picked inside this app come back via onActivityResult
+        if (!isExternalUriAllowed(intent.data!!)) {
+            rejectExternalMedia()
             return
         }
 

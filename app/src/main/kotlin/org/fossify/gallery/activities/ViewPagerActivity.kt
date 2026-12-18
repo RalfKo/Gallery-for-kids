@@ -108,12 +108,15 @@ import org.fossify.gallery.extensions.getShortcutImage
 import org.fossify.gallery.extensions.handleMediaManagementPrompt
 import org.fossify.gallery.extensions.hideSystemUI
 import org.fossify.gallery.extensions.isDownloadsFolder
+import org.fossify.gallery.extensions.isExternalUriAllowed
+import org.fossify.gallery.extensions.isPathInAllowedFolder
 import org.fossify.gallery.extensions.launchResizeImageDialog
 import org.fossify.gallery.extensions.launchSettings
 import org.fossify.gallery.extensions.mediaDB
 import org.fossify.gallery.extensions.movePathsInRecycleBin
 import org.fossify.gallery.extensions.openEditor
 import org.fossify.gallery.extensions.openPath
+import org.fossify.gallery.extensions.rejectExternalMedia
 import org.fossify.gallery.extensions.restoreRecycleBinPath
 import org.fossify.gallery.extensions.saveRotatedImageToFile
 import org.fossify.gallery.extensions.setAs
@@ -437,6 +440,12 @@ class ViewPagerActivity : BaseViewerActivity(), ViewPager.OnPageChangeListener, 
         if (mPath.isEmpty()) {
             toast(org.fossify.commons.R.string.unknown_error_occurred)
             finish()
+            return
+        }
+
+        // launched by another app (e.g. REVIEW from a camera app): only show files from allowed folders
+        if (uri != null && (!isExternalUriAllowed(uri, intent.extras?.getString(REAL_FILE_PATH)) || !isPathInAllowedFolder(mPath))) {
+            rejectExternalMedia()
             return
         }
 
